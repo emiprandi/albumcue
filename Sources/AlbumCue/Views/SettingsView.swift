@@ -1,5 +1,4 @@
 import SwiftUI
-import ServiceManagement
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -7,8 +6,6 @@ struct SettingsView: View {
     @State private var draft = Credentials()
     @State private var saving = false
     @State private var saveError: String?
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var launchAtLoginError: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,16 +22,6 @@ struct SettingsView: View {
                         SecureField("password", text: $draft.password)
                     }
                     if let saveError { errorText(saveError) }
-
-                    Divider().padding(.vertical, 2)
-
-                    Toggle("Launch at login", isOn: $launchAtLogin)
-                        .font(.system(size: 12))
-                        .onChange(of: launchAtLogin) { _, enabled in updateLaunchAtLogin(enabled) }
-                    if let launchAtLoginError { errorText(launchAtLoginError) }
-                    Text("Launch at login requires the app to be in /Applications.")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
 
                     Divider().padding(.vertical, 2)
 
@@ -104,22 +91,6 @@ struct SettingsView: View {
                 saveError = error.localizedDescription
             }
             saving = false
-        }
-    }
-
-    private func updateLaunchAtLogin(_ enabled: Bool) {
-        // Also skips the change triggered by reverting the toggle below.
-        guard enabled != (SMAppService.mainApp.status == .enabled) else { return }
-        do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            launchAtLoginError = nil
-        } catch {
-            launchAtLoginError = error.localizedDescription
-            launchAtLogin = SMAppService.mainApp.status == .enabled
         }
     }
 }
