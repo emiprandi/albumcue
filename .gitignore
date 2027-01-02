@@ -1,0 +1,14 @@
+.build/
+build/
+DerivedData/
+dist/
+
+.swiftpm/
+
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+.DS_Store
